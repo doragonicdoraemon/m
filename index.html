@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mini Craft 2D</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #87CEEB; font-family: sans-serif; }
+        canvas { display: block; touch-action: none; }
+        #ui { position: fixed; bottom: 10px; left: 10px; display: flex; gap: 5px; }
+        .slot { width: 50px; height: 50px; border: 2px solid #555; background: #ccc; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+        .selected { border-color: yellow; background: #fff; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <div id="ui">
+        <div class="slot selected" onclick="selectTile(1)">土</div>
+        <div class="slot" onclick="selectTile(2)">石</div>
+        <div class="slot" onclick="selectTile(3)">草</div>
+        <div class="slot" onclick="selectTile(0)">消</div>
+    </div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// 設定
+const tileSize = 32;
+const rows = 40;
+const cols = 100;
+const colors = ["transparent", "#8B4513", "#808080", "#228B22"]; // 0:空, 1:土, 2:石, 3:草
+
+let world = [];
+let selectedTile = 1;
+
+// ワールド生成（簡単な地形）
+function initWorld() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    for (let x = 0; x < cols; x++) {
+        world[x] = [];
+        for (let y = 0; y < rows; y++) {
+            if (y > 15) world[x][y] = (y === 16) ? 3 : (y > 20 ? 2 : 1);
+            else world[x][y] = 0;
+        }
+    }
+}
+
+// 描画
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+            if (world[x][y] !== 0) {
+                ctx.fillStyle = colors[world[x][y]];
+                ctx.fillRect(x * tileSize, y * tileSize, tileSize - 1, tileSize - 1);
+            }
+        }
+    }
+}
+
+// タッチ操作（スマホ対応）
+canvas.addEventListener('pointerdown', handleInput);
+
+function handleInput(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) / tileSize);
+    const y = Math.floor((e.clientY - rect.top) / tileSize);
+    
+    if (x >= 0 && x < cols && y >= 0 && y < rows) {
+        world[x][y] = selectedTile;
+        draw();
+    }
+}
+
+function selectTile(id) {
+    selectedTile = id;
+    const slots = document.querySelectorAll('.slot');
+    slots.forEach((s, i) => s.classList.toggle('selected', i === (id === 0 ? 3 : id - 1)));
+}
+
+// 戦力増強（1.5倍ブースト！）
+// ※今回はタイルを置くスピードや範囲を強化するイメージで調整できるよ
+function boostPower() {
+    console.log("戦力増強！効果1.5倍！");
+    // ここに将来的に採掘速度アップなどの処理を追加できるね
+}
+
+initWorld();
+draw();
+</script>
+</body>
+</html>
